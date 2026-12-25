@@ -7,7 +7,7 @@ This file is the source of truth for how to work in this repository. Read it bef
 - **Engine:** Godot 4.5+ (GDScript)
 - **Test framework:** gdUnit4
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`)
-- **Coverage minimum:** 80% line coverage (enforced in CI)
+- **Coverage minimum:** 80% line coverage (CI gate; enforced when coverage report is wired — see `docs/testing.md`)
 - **Main scene:** `res://src/main/main.tscn`
 
 ## Golden rules

@@ -1,12 +1,16 @@
 # Godot Game Template
 
+[![CI](https://github.com/andrewherubin/godot-game-template/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/andrewherubin/godot-game-template/actions/workflows/ci.yml)
+
 A clone-and-go starter repo for building Godot 4 games. It includes a sensible project layout, a ready-to-run test setup, CI workflows, and opinionated agent/contributor instructions so you can focus on making the game instead of wiring up tooling.
+
+> **Use this template:** click "Use this template" on GitHub (or clone/fork) and follow the Quick start below.
 
 ## What's included
 
 - **Godot 4 project skeleton** with a clear `src/` layout and a runnable main scene.
 - **Test suite** powered by [gdUnit4](https://github.com/MikeSchulze/gdUnit4) (unit + integration folders, example test, coverage settings).
-- **Coverage gate**: CI fails if line coverage drops below the configured threshold.
+- **Coverage gate**: CI checks a Cobertura coverage report against a minimum threshold (80% by default). Set `COVERAGE_ENFORCE=true` in the CI workflow once coverage report output is wired for your gdUnit4 version.
 - **GitHub Actions** for tests/coverage on every push and PR, plus a release workflow skeleton.
 - **Agent & contributor instructions** (`AGENTS.md`, `CONTRIBUTING.md`) that define how work should be done in this repo.
 - **Helper scripts** for setup, testing, and exporting.
