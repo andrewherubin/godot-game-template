@@ -9,11 +9,15 @@ A clone-and-go starter repo for building Godot 4 games. It includes a sensible p
 ## What's included
 
 - **Godot 4 project skeleton** with a clear `src/` layout and a runnable main scene.
-- **Test suite** powered by [gdUnit4](https://github.com/MikeSchulze/gdUnit4) (unit + integration folders, example test, coverage settings).
+- **Test suite** powered by [gdUnit4](https://github.com/MikeSchulze/gdUnit4) (unit + integration folders, example tests, coverage settings).
 - **Coverage gate**: CI checks a Cobertura coverage report against a minimum threshold (80% by default). Set `COVERAGE_ENFORCE=true` in the CI workflow once coverage report output is wired for your gdUnit4 version.
 - **GitHub Actions** for tests/coverage on every push and PR, plus a release workflow skeleton.
 - **Agent & contributor instructions** (`AGENTS.md`, `CONTRIBUTING.md`) that define how work should be done in this repo.
-- **Helper scripts** for setup, testing, and exporting.
+- **Helper scripts** for setup, testing, exporting, and installer builds.
+- **Core game capabilities (ready to extend):**
+  - **Single-exe Windows installer** (Inno Setup template + build script)
+  - **In-game update checks** (manifest/version logic + UI panel)
+  - **Multiplayer host/join** over Tailscale/LAN (ENet session + lobby UI)
 
 ## Quick start
 
@@ -71,13 +75,16 @@ Tests also run automatically in CI on every push and pull request.
 │   ├── main/              # Entry scene and bootstrap
 │   ├── autoloads/         # Singletons (registered in project.godot)
 │   ├── features/          # One folder per feature/domain
+│   │   ├── updater/       # In-game update check (manifest + UI)
+│   │   └── multiplayer/   # Host/join session + lobby UI (Tailscale/LAN)
 │   └── shared/            # Reusable utilities shared across features
 ├── assets/                # Art, audio, fonts (raw/imported assets)
 ├── test/                  # Tests mirror src/
 │   ├── unit/              # Fast, isolated tests
 │   └── integration/       # Scene/system tests
-├── scripts/               # Setup, test, export helpers
-├── docs/                  # Project docs
+├── installer/             # Installer packaging (Windows Inno Setup)
+├── scripts/               # Setup, test, export, installer helpers
+├── docs/                  # Project docs + module guides
 └── .github/workflows/     # CI and release automation
 ```
 
@@ -100,9 +107,29 @@ See [AGENTS.md](AGENTS.md) for the full rules.
 - Generates a coverage report and enforces a minimum line coverage threshold (default **80%**, configured in `scripts/check_coverage.ps1` / `.github/workflows/ci.yml`).
 - To change the threshold, update `COVERAGE_MIN` in the CI workflow and the check scripts.
 
+## Core capabilities
+
+### Single-exe installer (Windows)
+- Template: `installer/windows/installer.iss` (Inno Setup)
+- Build script: `scripts/build_installer.ps1` (exports game, then builds one setup `.exe`)
+- Guide: [`docs/modules/installer.md`](docs/modules/installer.md)
+
+### In-game updates
+- Manifest-based update check (version compare + JSON manifest + download URL).
+- UI panel: `src/features/updater/update_panel.tscn`
+- Logic is tested (version/manifest parsing) under `test/unit/features/updater/`.
+- Guide: [`docs/modules/updates.md`](docs/modules/updates.md)
+
+### Multiplayer (host + Tailscale)
+- Host/join ENet session with a simple lobby UI.
+- Designed for Tailscale "LAN-like" play: host shares their Tailscale IP, clients join by IP:port (default `7000`).
+- Logic is tested (address/port/config validation) under `test/unit/features/multiplayer/`.
+- Guide: [`docs/modules/multiplayer.md`](docs/modules/multiplayer.md)
+
 ## Releasing / exporting
 
-- `scripts/export.sh` / `scripts/export.ps1` are placeholders for your export pipeline.
+- `scripts/export.sh` / `scripts/export.ps1` export helpers.
+- `scripts/build_installer.ps1` builds a Windows export + a single installer exe.
 - `.github/workflows/release.yml` is a skeleton release workflow triggered by version tags (`v*`). Configure export presets in Godot (`Project > Export`) and update the workflow for your target platforms.
 
 ## Adapting this template

@@ -28,13 +28,16 @@ src/
   main/         # Entry point scene + bootstrap script
   autoloads/    # Singletons (global services). Keep thin.
   features/     # Game features, one folder each (player, enemies, inventory, ...)
+    updater/      # In-game update check (manifest/version + UI)
+    multiplayer/  # Host/join networking (Tailscale/LAN) + lobby UI
   shared/       # Reusable helpers/utilities used by multiple features
 assets/         # Art/audio/fonts. Keep organized by type.
 test/
   unit/         # Fast isolated tests (no scene tree required when possible)
   integration/  # Tests that exercise scenes/nodes together
+installer/      # Installer packaging templates (Windows Inno Setup)
 scripts/        # Dev/CI helper scripts
-docs/           # Project documentation
+docs/           # Project documentation and module guides
 ```
 
 ### Where to put new code
@@ -102,6 +105,30 @@ Autoloads (singletons) are powerful and easy to abuse.
 - Keep autoloads thin: delegate real logic to testable classes in `src/`.
 - Register autoloads in `project.godot` and document them in `docs/`.
 - Do **not** use autoloads as a grab-bag for random helpers.
+
+## Core capabilities (do not reinvent)
+
+This template includes baseline implementations. Extend them; don't duplicate them.
+
+### Installer (single exe)
+- Windows installer template: `installer/windows/installer.iss` (Inno Setup, single setup exe).
+- Build script: `scripts/build_installer.ps1` (exports then builds installer).
+- Keep installer config/version in sync with `project.godot` (build script reads version).
+- See `docs/modules/installer.md`.
+
+### In-game updates
+- Use `src/features/updater/` for update logic/UI.
+- **Pure logic goes in testable classes** (`VersionUtils`, `UpdateManifest`). Keep HTTP/UI thin.
+- Manifest format is JSON with `version` + `url` (see `docs/modules/updates.md`).
+- Never auto-run downloaded binaries without explicit user action; prefer HTTPS sources.
+
+### Multiplayer (host + Tailscale)
+- Use `src/features/multiplayer/` for session/lobby.
+- **Model:** one host, others join by address:port. Tailscale provides LAN-like connectivity (players use host's Tailscale IP, e.g. `100.x.y.z`). No matchmaking/relay backend.
+- Default port `7000`. Keep defaults in `NetConfig`.
+- Validate addresses/ports via `NetConfig` (pure/tested). Keep networking node (`NetSession`) thin.
+- Game-specific replication (RPCs, sync, spawning) belongs in game feature code, not in the template backbone.
+- See `docs/modules/multiplayer.md`.
 
 ## Testing
 
@@ -196,8 +223,8 @@ bash ./scripts/setup.sh        # or ./scripts/setup.ps1
 # Run tests
 bash ./scripts/run_tests.sh    # or ./scripts/run_tests.ps1
 
-# Run tests with coverage (see scripts)
-bash ./scripts/run_tests.sh
+# Build Windows installer (single exe) - requires Godot export preset + Inno Setup
+./scripts/build_installer.ps1
 ```
 
 ## When in doubt
