@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.3"
+  COVERAGE_MIN: "0.80"
+
+jobs:
+  tests:
+    name: Tests (gdUnit4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Install gdUnit4
+        shell: bash
+        run: bash ./scripts/setup.sh
+
+      - name: Run gdUnit4 tests
+        uses: MikeSchulze/gdUnit4-action@v1
+        with:
+          godot-version: ${{ env.GODOT_VERSION }}
+          godot-status: "stable"
+          paths: |
+            res://test
+          timeout: 10
+          report-name: test-results.xml
+          arguments: |
+            --verbose
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: reports/**
+          if-no-files-found: warn
+
+      - name: Check coverage threshold
+        if: always()
+        shell: bash
+        env:
+          COVERAGE_ENFORCE: "true"
+        run: |
+          # Enforce minimum coverage when a Cobertura XML report is present.
+          # Set COVERAGE_ENFORCE to "false" to make this advisory while you wire up
+          # coverage output for your specific gdUnit4 version/setup.
+          REPORT="$(find reports -type f \( -name '*coverage*.xml' -o -name 'cobertura.xml' \) | head -n 1 || true)"
+          if [ -n "$REPORT" ]; then
+            bash ./scripts/check_coverage.sh "$REPORT" "$COVERAGE_MIN"
+          elif [ "$COVERAGE_ENFORCE" = "true" ]; then
+            echo "ERROR: No Cobertura coverage XML report found in reports/."
+            echo "Coverage enforcement is ON (COVERAGE_ENFORCE=true, minimum ${COVERAGE_MIN})."
+            echo "Configure gdUnit4 to emit a Cobertura coverage report under reports/."
+            echo "See docs/testing.md for setup details."
+            exit 1
+          else
+            echo "WARNING: No coverage report found; coverage check skipped (COVERAGE_ENFORCE=false)."
+          fi

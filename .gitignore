@@ -1,0 +1,33 @@
+# Godot 4
+.godot/
+/android/
+
+# Imported assets / local cache
+*.import
+
+# gdUnit4 (installed via scripts/setup)
+addons/gdUnit4/
+reports/
+.gdunit4/
+
+# Test/coverage output
+coverage/
+TestResults/
+*.xml
+
+# Exported builds
+build/
+dist/
+exports/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
