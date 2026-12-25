@@ -7,8 +7,10 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $AddonsDir = Join-Path $RepoRoot "addons"
 $GdUnitDir = Join-Path $AddonsDir "gdUnit4"
-$GdUnitVersion = if ($env:GDUNIT_VERSION) { $env:GDUNIT_VERSION } else { "v6.0.1" }
-$ZipUrl = "https://github.com/MikeSchulze/gdUnit4/releases/download/$GdUnitVersion/gdUnit4-$GdUnitVersion.zip"
+# Default pinned version. Pick a gdUnit4 version compatible with your Godot version.
+# See https://github.com/MikeSchulze/gdUnit4/releases
+$GdUnitVersion = if ($env:GDUNIT_VERSION) { $env:GDUNIT_VERSION } else { "v6.0.3" }
+$ZipUrl = "https://github.com/MikeSchulze/gdUnit4/archive/refs/tags/$GdUnitVersion.zip"
 $TmpZip = Join-Path ([System.IO.Path]::GetTempPath()) "gdUnit4-$GdUnitVersion.zip"
 $TmpExtract = Join-Path ([System.IO.Path]::GetTempPath()) "gdUnit4-extract-$GdUnitVersion"
 

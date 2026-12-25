@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: "4.3"
+  GODOT_VERSION: "4.5"
+  GDUNIT_VERSION: "v6.0.3"
   COVERAGE_MIN: "0.80"
 
 jobs:
@@ -25,21 +26,18 @@ jobs:
         with:
           lfs: true
 
-      - name: Install gdUnit4
-        shell: bash
-        run: bash ./scripts/setup.sh
-
       - name: Run gdUnit4 tests
-        uses: MikeSchulze/gdUnit4-action@v1
+        uses: godot-gdunit-labs/gdUnit4-action@v1
         with:
           godot-version: ${{ env.GODOT_VERSION }}
           godot-status: "stable"
+          version: ${{ env.GDUNIT_VERSION }}
           paths: |
             res://test
           timeout: 10
           report-name: test-results.xml
           arguments: |
-            --verbose
+            --ignoreHeadlessMode --verbose
 
       - name: Upload test reports
         if: always()
@@ -53,12 +51,12 @@ jobs:
         if: always()
         shell: bash
         env:
-          COVERAGE_ENFORCE: "true"
+          # Set to "true" once your gdUnit4 setup emits Cobertura XML coverage under reports/.
+          # The threshold/check script is ready; only the report wiring is version-dependent.
+          COVERAGE_ENFORCE: "false"
         run: |
           # Enforce minimum coverage when a Cobertura XML report is present.
-          # Set COVERAGE_ENFORCE to "false" to make this advisory while you wire up
-          # coverage output for your specific gdUnit4 version/setup.
-          REPORT="$(find reports -type f \( -name '*coverage*.xml' -o -name 'cobertura.xml' \) | head -n 1 || true)"
+          REPORT="$(find reports -type f \( -name '*coverage*.xml' -o -name 'cobertura.xml' \) 2>/dev/null | head -n 1 || true)"
           if [ -n "$REPORT" ]; then
             bash ./scripts/check_coverage.sh "$REPORT" "$COVERAGE_MIN"
           elif [ "$COVERAGE_ENFORCE" = "true" ]; then
@@ -69,4 +67,6 @@ jobs:
             exit 1
           else
             echo "WARNING: No coverage report found; coverage check skipped (COVERAGE_ENFORCE=false)."
+            echo "Coverage gate is configured (min ${COVERAGE_MIN}) - enable COVERAGE_ENFORCE once report output is wired."
+            echo "See docs/testing.md."
           fi

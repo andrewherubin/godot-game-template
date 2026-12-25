@@ -4,7 +4,7 @@ This file is the source of truth for how to work in this repository. Read it bef
 
 ## Project at a glance
 
-- **Engine:** Godot 4.3+ (GDScript)
+- **Engine:** Godot 4.5+ (GDScript)
 - **Test framework:** gdUnit4
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`)
 - **Coverage minimum:** 80% line coverage (enforced in CI)

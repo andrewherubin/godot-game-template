@@ -6,8 +6,10 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ADDONS_DIR="$REPO_ROOT/addons"
 GDUNIT_DIR="$ADDONS_DIR/gdUnit4"
-GDUNIT_VERSION="${GDUNIT_VERSION:-v6.0.1}"
-ZIP_URL="https://github.com/MikeSchulze/gdUnit4/releases/download/${GDUNIT_VERSION}/gdUnit4-${GDUNIT_VERSION}.zip"
+# Default pinned version. Pick a gdUnit4 version compatible with your Godot version.
+# See https://github.com/MikeSchulze/gdUnit4/releases
+GDUNIT_VERSION="${GDUNIT_VERSION:-v6.0.3}"
+ZIP_URL="https://github.com/MikeSchulze/gdUnit4/archive/refs/tags/${GDUNIT_VERSION}.zip"
 TMP_ZIP="$(mktemp -t gdunit4-XXXXXX.zip)"
 TMP_EXTRACT="$(mktemp -d -t gdunit4-XXXXXX)"
 

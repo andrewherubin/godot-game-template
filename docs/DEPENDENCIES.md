@@ -6,7 +6,7 @@ This template keeps dependencies minimal. Document any addon or external tool yo
 
 | Name | Version | Purpose | License | Notes |
 |---|---|---|---|---|
-| Godot Engine | 4.3+ (recommended 4.5+) | Game engine | MIT | Install separately |
+| Godot Engine | 4.5+ | Game engine | MIT | Install separately |
 | gdUnit4 | pinned via `GDUNIT_VERSION` (setup scripts / CI) | Unit/integration testing | MIT | Installed into `addons/gdUnit4/` by `scripts/setup.*` (gitignored) |
 
 ## Policy

@@ -15,7 +15,7 @@ A clone-and-go starter repo for building Godot 4 games. It includes a sensible p
 
 ### Prerequisites
 
-- [Godot 4.3+](https://godotengine.org/download) (standard build)
+- [Godot 4.5+](https://godotengine.org/download) (standard build)
 - Git
 - PowerShell (Windows) or bash (macOS/Linux)
 
