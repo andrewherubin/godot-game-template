@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Godot Game Template</title>
+  <meta name="description" content="A cloneable Godot 4 game template with tests, CI, agent instructions, installer tooling, in-game updates, and Tailscale multiplayer scaffolding.">
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2430;
+      --muted: #5a6270;
+      --line: #e2e5ea;
+      --accent: #0969da;
+      --accent-soft: #eef5ff;
+      --code: #f0f2f5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 64px; }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 32px;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 10px; font-size: 2.2rem; line-height: 1.2; }
+    .lead { margin: 0; color: var(--muted); font-size: 1.05rem; max-width: 760px; }
+    .actions { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 10px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--line);
+      color: var(--text);
+      background: #fff;
+    }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .section-title { margin: 28px 0 10px; font-size: 1.1rem; }
+    pre {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 0;
+      font-size: 0.9rem;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    ul { margin: 0; padding-left: 20px; color: var(--muted); }
+    li + li { margin-top: 6px; }
+    .footer { margin-top: 28px; color: var(--muted); font-size: 0.9rem; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="eyebrow">Godot 4 Template</div>
+      <h1>Godot Game Template</h1>
+      <p class="lead">A cloneable starter repo for building Godot 4 games. It includes a tested project skeleton, CI, opinionated agent instructions, and ready-to-extend tools for installers, in-game updates, and host/join multiplayer over Tailscale.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/andrewherubin/godot-game-template">View Repository</a>
+        <a class="btn" href="https://github.com/andrewherubin/godot-game-template/blob/main/README.md">Read the README</a>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Tested foundation</h2>
+        <p>gdUnit4 test setup, example unit tests, and a GitHub Actions workflow that runs on every push and pull request.</p>
+      </div>
+      <div class="card">
+        <h2>Agent-ready</h2>
+        <p>Opinionated <code>AGENTS.md</code> and contributor docs so humans and coding agents follow the same structure and rules.</p>
+      </div>
+      <div class="card">
+        <h2>Single-exe installer</h2>
+        <p>Windows export + Inno Setup packaging template for producing a single installer executable.</p>
+      </div>
+      <div class="card">
+        <h2>In-game updates</h2>
+        <p>Manifest-based version checking with a simple UI panel and pure, tested update logic.</p>
+      </div>
+      <div class="card">
+        <h2>Multiplayer backbone</h2>
+        <p>Host/join ENet session with a lobby UI, designed for LAN-like play using Tailscale IPs.</p>
+      </div>
+      <div class="card">
+        <h2>Simple structure</h2>
+        <p>Clear <code>src/</code>, <code>test/</code>, <code>scripts/</code>, and <code>docs/</code> layout that stays easy to extend.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title">Quick start</h2>
+    <pre><code>git clone https://github.com/andrewherubin/godot-game-template.git my-game
+cd my-game
+./scripts/setup.ps1   # or: bash ./scripts/setup.sh
+# open in Godot 4.5+, then run tests:
+./scripts/run_tests.ps1</code></pre>
+
+    <h2 class="section-title">Included tools</h2>
+    <div class="card">
+      <ul>
+        <li><strong>Testing:</strong> gdUnit4, test folder conventions, CI workflow.</li>
+        <li><strong>Installer:</strong> <code>installer/windows/installer.iss</code> + <code>scripts/build_installer.ps1</code>.</li>
+        <li><strong>Updates:</strong> <code>src/features/updater/</code> (manifest parsing, version checks, UI panel).</li>
+        <li><strong>Multiplayer:</strong> <code>src/features/multiplayer/</code> (host/join session, lobby UI, Tailscale/LAN workflow).</li>
+        <li><strong>Docs:</strong> project context, testing, releasing, and module guides.</li>
+      </ul>
+    </div>
+
+    <p class="footer">Built as a practical starting point for new Godot projects.</p>
+  </div>
+</body>
+</html>
