@@ -5,144 +5,395 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Godot Game Template</title>
   <meta name="description" content="A cloneable Godot 4 game template with tests, CI, agent instructions, installer tooling, in-game updates, and Tailscale multiplayer scaffolding.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='14' width='64' height='64' fill='%2318212d'/%3E%3Cpath d='M20 24h24a6 6 0 0 1 6 6v4a6 6 0 0 1-6 6h-4l-4 6-4-6h-12a6 6 0 0 1-6-6v-4a6 6 0 0 1 6-6Z' fill='%235cc8ff'/%3E%3Ccircle cx='26' cy='31' r='2.5' fill='%230f141b'/%3E%3Ccircle cx='38' cy='31' r='2.5' fill='%230f141b'/%3E%3Cpath d='M32 18v4M30 20h4' stroke='%237ee787' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>
     :root {
-      --bg: #f6f7f9;
-      --card: #ffffff;
-      --text: #1f2430;
-      --muted: #5a6270;
-      --line: #e2e5ea;
-      --accent: #0969da;
-      --accent-soft: #eef5ff;
-      --code: #f0f2f5;
+      --bg: #0f141b;
+      --bg-soft: #151c26;
+      --surface: #18212d;
+      --surface-2: #1d2836;
+      --text: #e8edf3;
+      --muted: #a8b3c2;
+      --line: #2a3647;
+      --accent: #5cc8ff;
+      --accent-2: #7ee787;
+      --warm: #ffcc66;
+      --shadow: 0 10px 30px rgba(0,0,0,0.25);
+      --radius: 16px;
+      --max: 1120px;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       color: var(--text);
-      background: var(--bg);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(92,200,255,0.18), transparent 60%),
+        radial-gradient(900px 400px at 90% 0%, rgba(126,231,135,0.10), transparent 60%),
+        linear-gradient(180deg, #0d1218 0%, var(--bg) 100%);
       line-height: 1.6;
+      min-width: 0;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 40px 20px 64px; }
+    a { color: var(--accent); }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.95em; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 24px 20px 64px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 0 24px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .brand-mark {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #223043, #18212d);
+      border: 1px solid #33465f;
+      display: grid; place-items: center;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.22);
+      flex: 0 0 auto;
+    }
+    .brand-mark svg { width: 24px; height: 24px; display: block; }
+    .nav-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      padding: 8px 0;
+    }
+    .nav-links a:hover { color: var(--text); }
+
     .hero {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 32px;
-      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
     }
+    .panel {
+      background: rgba(24, 33, 45, 0.88);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+    .hero-main { padding: 36px; }
     .eyebrow {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--accent);
-      background: var(--accent-soft);
-      padding: 6px 10px;
+      background: rgba(92,200,255,0.1);
+      border: 1px solid rgba(92,200,255,0.2);
+      padding: 7px 12px;
       border-radius: 999px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
-    h1 { margin: 0 0 10px; font-size: 2.2rem; line-height: 1.2; }
-    .lead { margin: 0; color: var(--muted); font-size: 1.05rem; max-width: 760px; }
-    .actions { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .eyebrow::before {
+      content: "";
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 0 4px rgba(126,231,135,0.12);
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 720px;
+    }
+    .actions { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
     .btn {
-      display: inline-block;
-      padding: 10px 16px;
-      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 10px;
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.95rem;
       border: 1px solid var(--line);
       color: var(--text);
-      background: #fff;
+      background: #1a2432;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      min-width: 0;
     }
-    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+    .btn:hover { transform: translateY(-1px); border-color: #3a4b63; }
+    .btn.primary {
+      background: linear-gradient(135deg, #2f9df5, #4fb6ff);
+      color: #06111d;
+      border-color: transparent;
+    }
+    .btn.primary:hover { filter: brightness(1.03); }
+
+    .hero-side { padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .stat {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .stat:last-child { border-bottom: 0; padding-bottom: 0; }
+    .stat:first-of-type { padding-top: 0; }
+    .stat-label { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .stat-value { font-size: 1rem; font-weight: 600; }
+    .stat-value span { color: var(--accent-2); }
+
+    .section { margin-top: 28px; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 { margin: 0; font-size: 1.4rem; letter-spacing: -0.01em; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 680px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      min-width: 0;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #3a4d66;
+      background: var(--surface-2);
+    }
+    .icon {
+      width: 42px; height: 42px;
       border-radius: 12px;
-      padding: 20px;
+      display: grid; place-items: center;
+      margin-bottom: 14px;
+      font-size: 20px;
+      background: rgba(92,200,255,0.12);
+      border: 1px solid rgba(92,200,255,0.18);
     }
-    .card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+    .icon.green { background: rgba(126,231,135,0.1); border-color: rgba(126,231,135,0.18); }
+    .icon.warm { background: rgba(255,204,102,0.1); border-color: rgba(255,204,102,0.18); }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
     .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-    .section-title { margin: 28px 0 10px; font-size: 1.1rem; }
-    pre {
-      background: var(--code);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 16px;
-      overflow-x: auto;
-      margin: 0;
-      font-size: 0.9rem;
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 16px;
     }
-    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-    ul { margin: 0; padding-left: 20px; color: var(--muted); }
-    li + li { margin-top: 6px; }
-    .footer { margin-top: 28px; color: var(--muted); font-size: 0.9rem; }
-    a { color: var(--accent); }
+    .code-panel, .list-panel { padding: 24px; }
+    pre {
+      background: #0d131b;
+      border: 1px solid #243043;
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      margin: 14px 0 0;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #d7e2f0;
+    }
+    .list-panel ul { margin: 14px 0 0; padding-left: 20px; color: var(--muted); }
+    .list-panel li + li { margin-top: 10px; }
+    .list-panel strong { color: var(--text); }
+
+    .footer {
+      margin-top: 32px;
+      padding: 20px 4px 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--line);
+    }
+    .footer a { color: var(--muted); text-decoration: none; }
+    .footer a:hover { color: var(--text); }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 16px 14px 40px; }
+      .topbar { padding: 6px 0 18px; }
+      .hero-main { padding: 24px; }
+      .hero-side { padding: 20px; }
+      .grid { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      .section-head { margin-bottom: 14px; }
+      pre { font-size: 0.8rem; padding: 14px; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7 8.5h10a2.5 2.5 0 0 1 2.5 2.5v1.5A2.5 2.5 0 0 1 17 15h-1.7L13.8 17 12 15H7a2.5 2.5 0 0 1-2.5-2.5V11A2.5 2.5 0 0 1 7 8.5Z" stroke="#5CC8FF" stroke-width="1.4"/>
+            <circle cx="9.2" cy="11.8" r="1" fill="#7EE787"/>
+            <circle cx="14.8" cy="11.8" r="1" fill="#7EE787"/>
+            <path d="M12 5.5v2M11 6.5h2" stroke="#FFCC66" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span>Godot Game Template</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#start">Quick start</a>
+        <a href="https://github.com/andrewherubin/godot-game-template">GitHub</a>
+      </nav>
+    </header>
+
     <section class="hero">
-      <div class="eyebrow">Godot 4 Template</div>
-      <h1>Godot Game Template</h1>
-      <p class="lead">A cloneable starter repo for building Godot 4 games. It includes a tested project skeleton, CI, opinionated agent instructions, and ready-to-extend tools for installers, in-game updates, and host/join multiplayer over Tailscale.</p>
-      <div class="actions">
-        <a class="btn primary" href="https://github.com/andrewherubin/godot-game-template">View Repository</a>
-        <a class="btn" href="https://github.com/andrewherubin/godot-game-template/blob/main/README.md">Read the README</a>
+      <div class="panel hero-main">
+        <div class="eyebrow">Godot 4 Starter Template</div>
+        <h1>Ship the game, not the boilerplate.</h1>
+        <p class="lead">A cloneable Godot 4 template with a tested project skeleton, CI, opinionated agent instructions, and ready-to-extend tools for installers, in-game updates, and host/join multiplayer over Tailscale.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/andrewherubin/godot-game-template">View Repository</a>
+          <a class="btn" href="https://github.com/andrewherubin/godot-game-template/blob/main/README.md">Readme</a>
+          <a class="btn" href="https://github.com/andrewherubin/godot-game-template/tree/main/docs">Docs</a>
+        </div>
+      </div>
+      <aside class="panel hero-side" aria-label="Template highlights">
+        <div class="stat">
+          <div class="stat-label">Engine</div>
+          <div class="stat-value">Godot <span>4.5+</span> / GDScript</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Testing</div>
+          <div class="stat-value">gdUnit4 + CI workflow</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Built-in scaffolds</div>
+          <div class="stat-value">Installer, updates, multiplayer</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Designed for</div>
+          <div class="stat-value">Humans and coding agents</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-head">
+        <div>
+          <h2>What's inside</h2>
+          <p>Practical defaults for the boring-but-important parts of game projects.</p>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="icon">&#128295;</div>
+          <h3>Tested foundation</h3>
+          <p>gdUnit4 test layout, example unit tests, and a GitHub Actions workflow that runs on every push and pull request.</p>
+        </article>
+        <article class="card">
+          <div class="icon green">&#129302;</div>
+          <h3>Agent-ready rules</h3>
+          <p>Opinionated <code>AGENTS.md</code> and contributor docs so humans and coding agents follow the same structure.</p>
+        </article>
+        <article class="card">
+          <div class="icon warm">&#128230;</div>
+          <h3>Single-exe installer</h3>
+          <p>Windows export + Inno Setup packaging template for producing a single installer executable.</p>
+        </article>
+        <article class="card">
+          <div class="icon">&#128260;</div>
+          <h3>In-game updates</h3>
+          <p>Manifest-based version checking with a simple UI panel and pure, tested update logic.</p>
+        </article>
+        <article class="card">
+          <div class="icon green">&#127760;</div>
+          <h3>Multiplayer backbone</h3>
+          <p>Host/join ENet session with a lobby UI, designed for LAN-like play using Tailscale IPs.</p>
+        </article>
+        <article class="card">
+          <div class="icon warm">&#128193;</div>
+          <h3>Simple structure</h3>
+          <p>Clear <code>src/</code>, <code>test/</code>, <code>scripts/</code>, and <code>docs/</code> layout that stays easy to extend.</p>
+        </article>
       </div>
     </section>
 
-    <div class="grid">
-      <div class="card">
-        <h2>Tested foundation</h2>
-        <p>gdUnit4 test setup, example unit tests, and a GitHub Actions workflow that runs on every push and pull request.</p>
-      </div>
-      <div class="card">
-        <h2>Agent-ready</h2>
-        <p>Opinionated <code>AGENTS.md</code> and contributor docs so humans and coding agents follow the same structure and rules.</p>
-      </div>
-      <div class="card">
-        <h2>Single-exe installer</h2>
-        <p>Windows export + Inno Setup packaging template for producing a single installer executable.</p>
-      </div>
-      <div class="card">
-        <h2>In-game updates</h2>
-        <p>Manifest-based version checking with a simple UI panel and pure, tested update logic.</p>
-      </div>
-      <div class="card">
-        <h2>Multiplayer backbone</h2>
-        <p>Host/join ENet session with a lobby UI, designed for LAN-like play using Tailscale IPs.</p>
-      </div>
-      <div class="card">
-        <h2>Simple structure</h2>
-        <p>Clear <code>src/</code>, <code>test/</code>, <code>scripts/</code>, and <code>docs/</code> layout that stays easy to extend.</p>
-      </div>
-    </div>
-
-    <h2 class="section-title">Quick start</h2>
-    <pre><code>git clone https://github.com/andrewherubin/godot-game-template.git my-game
+    <section class="section two-col" id="start">
+      <div class="panel code-panel">
+        <div class="section-head">
+          <div>
+            <h2>Quick start</h2>
+            <p>Clone it, install test tooling, and start building features.</p>
+          </div>
+        </div>
+        <pre><code>git clone https://github.com/andrewherubin/godot-game-template.git my-game
 cd my-game
-./scripts/setup.ps1   # or: bash ./scripts/setup.sh
-# open in Godot 4.5+, then run tests:
-./scripts/run_tests.ps1</code></pre>
 
-    <h2 class="section-title">Included tools</h2>
-    <div class="card">
-      <ul>
-        <li><strong>Testing:</strong> gdUnit4, test folder conventions, CI workflow.</li>
-        <li><strong>Installer:</strong> <code>installer/windows/installer.iss</code> + <code>scripts/build_installer.ps1</code>.</li>
-        <li><strong>Updates:</strong> <code>src/features/updater/</code> (manifest parsing, version checks, UI panel).</li>
-        <li><strong>Multiplayer:</strong> <code>src/features/multiplayer/</code> (host/join session, lobby UI, Tailscale/LAN workflow).</li>
-        <li><strong>Docs:</strong> project context, testing, releasing, and module guides.</li>
-      </ul>
-    </div>
+# install gdUnit4
+./scripts/setup.ps1      # Windows
+bash ./scripts/setup.sh  # macOS/Linux
 
-    <p class="footer">Built as a practical starting point for new Godot projects.</p>
+# run tests
+./scripts/run_tests.ps1  # Windows
+bash ./scripts/run_tests.sh</code></pre>
+      </div>
+      <div class="panel list-panel">
+        <div class="section-head">
+          <div>
+            <h2>Included tools</h2>
+            <p>Core project plumbing, ready to adapt.</p>
+          </div>
+        </div>
+        <ul>
+          <li><strong>Testing:</strong> gdUnit4, conventions, CI workflow.</li>
+          <li><strong>Installer:</strong> Inno Setup template + build script.</li>
+          <li><strong>Updates:</strong> manifest parsing, version checks, UI panel.</li>
+          <li><strong>Multiplayer:</strong> host/join session, lobby UI, Tailscale workflow.</li>
+          <li><strong>Docs:</strong> testing, releasing, dependencies, module guides.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Godot Game Template</div>
+      <div class="footer-links">
+        <a href="https://github.com/andrewherubin/godot-game-template">Repository</a>
+        <a href="https://github.com/andrewherubin/godot-game-template/blob/main/AGENTS.md">AGENTS.md</a>
+        <a href="https://github.com/andrewherubin/godot-game-template/blob/main/docs/testing.md">Testing guide</a>
+      </div>
+    </footer>
   </div>
 </body>
 </html>
